@@ -1,0 +1,300 @@
+<UserControl x:Class="EduMethodApp.Presentation.Views.HistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BackgroundBrush}"
+             Loaded="OnLoaded">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,28">
+        <StackPanel MaxWidth="800">
+
+            <!-- ── Заголовок + кнопка очистки ────────────────────────────── -->
+            <Grid Margin="0,0,0,6">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="История тестирования" Style="{StaticResource H1}"
+                           VerticalAlignment="Center"/>
+                <Button Grid.Column="1"
+                        Command="{Binding ClearHistoryCommand, Mode=OneWay}"
+                        Style="{DynamicResource GhostButton}"
+                        Padding="12,8" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🗑" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Очистить историю" FontSize="13" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <TextBlock Text="Все ваши попытки и результаты" Style="{StaticResource Caption}"
+                       Margin="0,0,0,16"/>
+
+            <!-- ── Кнопки экспорта ────────────────────────────────────────── -->
+            <Border Visibility="{Binding HasResults, Mode=OneWay,
+                                         Converter={StaticResource BoolToVisibility}}"
+                    Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Скачать историю:" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextSecondaryBrush}"
+                               Margin="0,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+
+                        <!-- Word -->
+                        <Button Command="{Binding ExportWordCommand, Mode=OneWay}"
+                                Style="{DynamicResource PrimaryButton}"
+                                Margin="0,0,10,0" Padding="14,9">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📄" FontSize="14" Margin="0,0,6,0"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="Word (.docx)" FontSize="13"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- Excel -->
+                        <Button Command="{Binding ExportExcelCommand, Mode=OneWay}"
+                                Style="{DynamicResource PrimaryButton}"
+                                Margin="0,0,10,0" Padding="14,9"
+                                Background="#1A7A3C">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📊" FontSize="14" Margin="0,0,6,0"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="Excel (.xlsx)" FontSize="13"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                        <!-- PDF -->
+                        <Button Command="{Binding ExportPdfCommand, Mode=OneWay}"
+                                Style="{DynamicResource PrimaryButton}"
+                                Padding="14,9"
+                                Background="#B91C1C">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="📋" FontSize="14" Margin="0,0,6,0"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="PDF" FontSize="13"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+
+                    <!-- Статус экспорта -->
+                    <TextBlock Text="{Binding ExportStatus, Mode=OneWay}"
+                               Visibility="{Binding HasExportStatus, Mode=OneWay,
+                                            Converter={StaticResource BoolToVisibility}}"
+                               FontSize="12" Margin="0,8,0,0"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ── Загрузка ───────────────────────────────────────────────── -->
+            <Border Visibility="{Binding IsBusy, Mode=OneWay,
+                                         Converter={StaticResource BoolToVisibility}}"
+                    HorizontalAlignment="Left">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⏳ " FontSize="16"/>
+                    <TextBlock Text="Загружаем историю…" Style="{StaticResource Body}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ── Пустое состояние ───────────────────────────────────────── -->
+            <StackPanel Visibility="{Binding IsEmpty, Mode=OneWay,
+                                             Converter={StaticResource BoolToVisibility}}"
+                        HorizontalAlignment="Center" Margin="0,60,0,0">
+                <TextBlock Text="📊" FontSize="48" HorizontalAlignment="Center"/>
+                <TextBlock Text="Нет результатов тестов" Style="{StaticResource H3}"
+                           HorizontalAlignment="Center" Margin="0,12,0,8"/>
+                <TextBlock Text="Пройдите тест по любой теме — он появится здесь"
+                           Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- ── Статистика ─────────────────────────────────────────────── -->
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
+                          Margin="0,0,0,24"
+                          Visibility="{Binding HasResults, Mode=OneWay,
+                                               Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <Border Style="{StaticResource Card}" Width="150" Margin="0,0,12,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding TotalAttempts, Mode=OneWay}"
+                                       FontSize="30" FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryBrush}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Попыток" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Width="150" Margin="0,0,12,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock FontSize="30" FontWeight="Bold"
+                                       Foreground="{DynamicResource SuccessBrush}"
+                                       HorizontalAlignment="Center">
+                                <Run Text="{Binding AverageScore, Mode=OneWay, StringFormat={}{0:F0}}"/>
+                                <Run Text="%"/>
+                            </TextBlock>
+                            <TextBlock Text="Средний балл" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Width="150" Margin="0,0,12,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{Binding PassedCount, Mode=OneWay}"
+                                       FontSize="30" FontWeight="Bold"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Зачтено" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- Лучший результат -->
+                    <Border Style="{StaticResource Card}" Width="150" Margin="0,0,12,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock FontSize="30" FontWeight="Bold"
+                                       Foreground="#F59E0B"
+                                       HorizontalAlignment="Center">
+                                <Run Text="{Binding BestScore, Mode=OneWay, StringFormat={}{0:F0}}"/>
+                                <Run Text="%"/>
+                            </TextBlock>
+                            <TextBlock Text="Лучший балл" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- Серия зачётов -->
+                    <Border Style="{StaticResource Card}" Width="150">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock FontSize="30" FontWeight="Bold"
+                                       HorizontalAlignment="Center">
+                                <TextBlock.Foreground>
+                                    <Binding Path="CurrentStreak" Mode="OneWay"
+                                             Converter="{StaticResource StreakToColorConverter}"/>
+                                </TextBlock.Foreground>
+                                <Run Text="{Binding CurrentStreak, Mode=OneWay}"/>
+                            </TextBlock>
+                            <TextBlock Text="🔥 Серия зачётов" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ── Фильтр ─────────────────────────────────────────────────── -->
+            <Border Margin="0,0,0,16"
+                    Visibility="{Binding HasResults, Mode=OneWay,
+                                         Converter={StaticResource BoolToVisibility}}">
+                <StackPanel Orientation="Horizontal">
+                    <Button Command="{Binding FilterAllCommand, Mode=OneWay}"
+                            Padding="16,7" Margin="0,0,8,0"
+                            Style="{DynamicResource PrimaryButton}"
+                            Opacity="{Binding IsFilterAll, Mode=OneWay,
+                                      Converter={StaticResource BoolToOpacityConverter}}">
+                        <TextBlock Text="Все" FontSize="13"/>
+                    </Button>
+                    <Button Command="{Binding FilterPassedCommand, Mode=OneWay}"
+                            Padding="16,7" Margin="0,0,8,0"
+                            Background="#1A7A3C"
+                            Style="{DynamicResource PrimaryButton}"
+                            Opacity="{Binding IsFilterPassed, Mode=OneWay,
+                                      Converter={StaticResource BoolToOpacityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="✅  " FontSize="13"/>
+                            <TextBlock Text="Зачтено" FontSize="13"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Command="{Binding FilterFailedCommand, Mode=OneWay}"
+                            Padding="16,7"
+                            Background="#B91C1C"
+                            Style="{DynamicResource PrimaryButton}"
+                            Opacity="{Binding IsFilterFailed, Mode=OneWay,
+                                      Converter={StaticResource BoolToOpacityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="❌  " FontSize="13"/>
+                            <TextBlock Text="Не зачтено" FontSize="13"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+
+            <!-- ── Список результатов ─────────────────────────────────────── -->
+            <ItemsControl ItemsSource="{Binding FilteredResults, Mode=OneWay}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Topic.Title, Mode=OneWay}"
+                                               Style="{StaticResource H3}" Margin="0,0,0,4"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Caption}">
+                                            <Run Text="{Binding CompletedAt, Mode=OneWay,
+                                                         StringFormat={}{0:dd.MM.yyyy HH:mm}}"/>
+                                        </TextBlock>
+                                        <TextBlock Text=" · " Style="{StaticResource Caption}"/>
+                                        <TextBlock Style="{StaticResource Caption}">
+                                            <Run Text="{Binding DurationSeconds, Mode=OneWay,
+                                                         Converter={StaticResource SecondsToTimeConverter}}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </StackPanel>
+
+                                <!-- Кнопка "Пройти снова" -->
+                                <Button Grid.Column="1"
+                                        Command="{Binding DataContext.RetakeTestCommand,
+                                                  RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                        CommandParameter="{Binding}"
+                                        Style="{DynamicResource GhostButton}"
+                                        VerticalAlignment="Center"
+                                        Padding="12,7" Margin="0,0,12,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="↺" FontSize="14" Margin="0,0,5,0"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="Пройти снова" FontSize="12"
+                                                   VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+
+                                <!-- Score badge -->
+                                <StackPanel Grid.Column="2" HorizontalAlignment="Right"
+                                            VerticalAlignment="Center">
+                                    <Border CornerRadius="10" Padding="16,8">
+                                        <Border.Background>
+                                            <Binding Path="IsPassed" Mode="OneWay"
+                                                     Converter="{StaticResource PassedToBackgroundConverter}"/>
+                                        </Border.Background>
+                                        <TextBlock FontSize="20" FontWeight="Bold"
+                                                   HorizontalAlignment="Center">
+                                            <TextBlock.Foreground>
+                                                <Binding Path="IsPassed" Mode="OneWay"
+                                                         Converter="{StaticResource PassedToForegroundConverter}"/>
+                                            </TextBlock.Foreground>
+                                            <Run Text="{Binding Percentage, Mode=OneWay,
+                                                         StringFormat={}{0:F0}}"/>
+                                            <Run Text="%"/>
+                                        </TextBlock>
+                                    </Border>
+                                    <TextBlock Text="{Binding IsPassed, Mode=OneWay,
+                                                      Converter={StaticResource PassedToTextConverter}}"
+                                               FontSize="11" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center" Margin="0,4,0,0">
+                                        <TextBlock.Foreground>
+                                            <Binding Path="IsPassed" Mode="OneWay"
+                                                     Converter="{StaticResource PassedToForegroundConverter}"/>
+                                        </TextBlock.Foreground>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

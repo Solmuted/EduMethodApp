@@ -1,0 +1,363 @@
+<UserControl x:Class="EduMethodApp.Presentation.Views.ModulesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:EduMethodApp.Application.ViewModels"
+             Background="{DynamicResource BackgroundBrush}">
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.3"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ── Left: Module / Section Tree ──────────────────────────────────── -->
+        <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="20,20,20,12">
+                    <TextBlock Text="Модули" Style="{StaticResource H2}"/>
+                </Border>
+
+                <!-- ── Drag & Drop zone for module resources ─────────────────── -->
+                <Border x:Name="DropZone"
+                        DockPanel.Dock="Bottom"
+                        Margin="10,0,10,10"
+                        Padding="12,10"
+                        BorderThickness="1.5"
+                        BorderBrush="{DynamicResource SidebarBorderBrush}"
+                        CornerRadius="8"
+                        Background="{DynamicResource SidebarBrush}"
+                        AllowDrop="True"
+                        DragOver="DropZone_DragOver"
+                        DragLeave="DropZone_DragLeave"
+                        Drop="DropZone_Drop">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock x:Name="DropIcon" Text="📎" FontSize="20"
+                                   HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="DropMainText" Text="Перетащите файлы"
+                                   Foreground="{DynamicResource SidebarTextBrush}"
+                                   FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock x:Name="DropSubText" Text="PDF · DOCX · XLSX"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   FontSize="10" HorizontalAlignment="Center" Margin="0,2,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Modules, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="8,0,8,4">
+                                    <!-- Module header button -->
+                                    <Button Style="{DynamicResource IconButton}"
+                                            HorizontalContentAlignment="Left"
+                                            Command="{Binding DataContext.SelectModuleCommand,
+                                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="10,10">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Border Background="{DynamicResource PrimaryGradient}"
+                                                    CornerRadius="6" Width="28" Height="28"
+                                                    Margin="0,0,10,0">
+                                                <TextBlock Text="📚" FontSize="13"
+                                                           HorizontalAlignment="Center"
+                                                           VerticalAlignment="Center"/>
+                                            </Border>
+                                            <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                       FontWeight="SemiBold" FontSize="13"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextWrapping="Wrap" MaxWidth="170"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+
+                                    <!-- Sections -->
+                                    <ItemsControl ItemsSource="{Binding Sections, Mode=OneWay}"
+                                                  Margin="20,0,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel>
+                                                    <Button Style="{DynamicResource IconButton}"
+                                                            HorizontalContentAlignment="Left"
+                                                            Command="{Binding DataContext.SelectSectionCommand,
+                                                                RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="8,6">
+                                                        <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                                   FontSize="12" FontWeight="Medium"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   TextWrapping="Wrap" MaxWidth="155"/>
+                                                    </Button>
+
+                                                    <!-- Topics in sidebar -->
+                                                    <ItemsControl ItemsSource="{Binding Topics, Mode=OneWay}"
+                                                                  Margin="14,0,0,0">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Button Style="{DynamicResource IconButton}"
+                                                                        HorizontalContentAlignment="Left"
+                                                                        Command="{Binding DataContext.OpenTopicCommand,
+                                                                            RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        Padding="8,5">
+                                                                    <StackPanel Orientation="Horizontal">
+                                                                        <TextBlock Text="›"
+                                                                                   Foreground="{DynamicResource PrimaryBrush}"
+                                                                                   Margin="0,0,6,0" FontSize="14"/>
+                                                                        <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                                                   FontSize="12"
+                                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                                   TextWrapping="Wrap" MaxWidth="140"/>
+                                                                    </StackPanel>
+                                                                </Button>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ── Right: Content Area ───────────────────────────────────────────── -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="32,28">
+            <StackPanel>
+
+                <!-- Breadcrumbs -->
+                <ItemsControl ItemsSource="{Binding Breadcrumbs, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Title, Mode=OneWay}" FontSize="12"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock Text=" › " FontSize="12" Margin="4,0"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Hero Banner -->
+                <Border Margin="0,16,0,28" CornerRadius="16" Padding="32,28"
+                        Background="{DynamicResource HeroGradient}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Электронно-методическое пособие"
+                                       Foreground="#8B9CC8" FontSize="13" Margin="0,0,0,8"/>
+                            <TextBlock Text="Профессиональные модули СПО"
+                                       Foreground="White" FontSize="24" FontWeight="Bold"
+                                       Margin="0,0,0,12"/>
+                            <TextBlock Text="Изучайте теорию, проходите тесты и получайте помощь ИИ-ассистента"
+                                       Foreground="#8B9CC8" FontSize="14" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="🎓" FontSize="64"
+                                   VerticalAlignment="Center" Margin="24,0,0,0"/>
+                    </Grid>
+                </Border>
+
+                <!-- Все модули -->
+                <TextBlock Text="Все модули" Style="{StaticResource H2}" Margin="0,0,0,16"/>
+
+                <ItemsControl ItemsSource="{Binding Modules, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <!-- ══ MODULE CARD ══ -->
+                            <Border Style="{StaticResource Card}" Width="460" Margin="0,0,20,24">
+                                <StackPanel>
+
+                                    <!-- Module header -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <Border Background="{DynamicResource PrimaryGradient}"
+                                                CornerRadius="10" Width="44" Height="44"
+                                                Margin="0,0,14,0">
+                                            <TextBlock Text="📚" FontSize="20"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                       Style="{StaticResource H3}"
+                                                       TextWrapping="Wrap" MaxWidth="360"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Description -->
+                                    <TextBlock Text="{Binding Description, Mode=OneWay}"
+                                               Style="{StaticResource Body}"
+                                               Foreground="{DynamicResource TextSecondaryBrush}"
+                                               TextWrapping="Wrap"
+                                               Margin="0,0,0,10" MaxHeight="48"/>
+
+                                    <!-- Sections count badge -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                                        <Border Background="#F0F1FF" CornerRadius="6" Padding="8,4">
+                                            <TextBlock Foreground="{DynamicResource PrimaryBrush}" FontSize="12">
+                                                <Run Text="{Binding Sections.Count, Mode=OneWay}"/>
+                                                <Run Text=" раздела"/>
+                                            </TextBlock>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- Separator -->
+                                    <Border BorderBrush="{DynamicResource BorderBrush}"
+                                            BorderThickness="0,1,0,0" Margin="0,0,0,12"/>
+
+                                    <!-- ══ SECTIONS → TOPICS LIST ══ -->
+                                    <ItemsControl ItemsSource="{Binding Sections, Mode=OneWay}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,10">
+
+                                                    <!-- Section title pill -->
+                                                    <Border Background="{DynamicResource SurfaceBrush}"
+                                                            CornerRadius="8" Padding="10,5"
+                                                            Margin="0,0,0,6">
+                                                        <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                                   FontSize="11" FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                   TextWrapping="Wrap"/>
+                                                    </Border>
+
+                                                    <!-- Topics -->
+                                                    <ItemsControl ItemsSource="{Binding Topics, Mode=OneWay}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border BorderBrush="{DynamicResource BorderBrush}"
+                                                                        BorderThickness="0,0,0,1"
+                                                                        Padding="4,9">
+                                                                    <Grid>
+                                                                        <Grid.ColumnDefinitions>
+                                                                            <ColumnDefinition Width="*"/>
+                                                                            <ColumnDefinition Width="Auto"/>
+                                                                        </Grid.ColumnDefinitions>
+
+                                                                        <!-- Topic name -->
+                                                                        <StackPanel Grid.Column="0"
+                                                                                    Orientation="Horizontal"
+                                                                                    VerticalAlignment="Center">
+                                                                            <TextBlock Text="›"
+                                                                                       Foreground="{DynamicResource PrimaryBrush}"
+                                                                                       FontSize="15"
+                                                                                       Margin="0,0,8,0"
+                                                                                       VerticalAlignment="Center"/>
+                                                                            <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                                                       FontSize="13"
+                                                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                                                       TextWrapping="Wrap"
+                                                                                       MaxWidth="200"
+                                                                                       VerticalAlignment="Center"/>
+                                                                        </StackPanel>
+
+                                                                        <!-- ══ 3 ACTION BUTTONS ══ -->
+                                                                        <StackPanel Grid.Column="1"
+                                                                                    Orientation="Horizontal"
+                                                                                    Margin="8,0,0,0">
+
+                                                                            <!-- Изучить -->
+                                                                            <Button Style="{DynamicResource PrimaryButton}"
+                                                                                    Padding="10,5"
+                                                                                    FontSize="11"
+                                                                                    Margin="0,0,5,0"
+                                                                                    ToolTip="Открыть тему для изучения"
+                                                                                    Command="{Binding DataContext.OpenTopicCommand,
+                                                                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                    CommandParameter="{Binding}">
+                                                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                    <TextBlock Text="📖" FontSize="11" Margin="0,0,4,0"/>
+                                                                                    <TextBlock Text="Изучить"/>
+                                                                                </StackPanel>
+                                                                            </Button>
+
+                                                                            <!-- Пройти тест -->
+                                                                            <Button Style="{DynamicResource GhostButton}"
+                                                                                    Padding="10,5"
+                                                                                    FontSize="11"
+                                                                                    Margin="0,0,5,0"
+                                                                                    ToolTip="Пройти тест по теме"
+                                                                                    Command="{Binding DataContext.StartTestCommand,
+                                                                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                    CommandParameter="{Binding}">
+                                                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                    <TextBlock Text="✅" FontSize="11" Margin="0,0,4,0"/>
+                                                                                    <TextBlock Text="Тест"/>
+                                                                                </StackPanel>
+                                                                            </Button>
+
+                                                                            <!-- Открыть конспект -->
+                                                                            <Button Style="{DynamicResource GhostButton}"
+                                                                                    Padding="10,5"
+                                                                                    FontSize="11"
+                                                                                    ToolTip="Открыть конспект (.docx)"
+                                                                                    Command="{Binding DataContext.OpenConspectusCommand,
+                                                                                        RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                                    CommandParameter="{Binding}">
+                                                                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                                                    <TextBlock Text="📄" FontSize="11" Margin="0,0,4,0"/>
+                                                                                    <TextBlock Text="Конспект"/>
+                                                                                </StackPanel>
+                                                                            </Button>
+
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Empty State -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,60,0,0"
+                            Visibility="{Binding IsEmpty, Mode=OneWay,
+                                Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="📭" FontSize="48" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Модули не загружены" Style="{StaticResource H3}"
+                               HorizontalAlignment="Center" Margin="0,12,0,8"/>
+                    <TextBlock Text="Проверьте подключение к базе данных"
+                               Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

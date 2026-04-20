@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.5.11626.173 insiders
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EduMethodApp", "EduMethodApp.csproj", "{18EE0F67-E59B-B0EA-8E1C-9389D6E453B6}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{18EE0F67-E59B-B0EA-8E1C-9389D6E453B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{18EE0F67-E59B-B0EA-8E1C-9389D6E453B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{18EE0F67-E59B-B0EA-8E1C-9389D6E453B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{18EE0F67-E59B-B0EA-8E1C-9389D6E453B6}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {EE1B53DA-3FB0-4ADF-BA9B-3E8EBEDC1B77}
+	EndGlobalSection
+EndGlobal

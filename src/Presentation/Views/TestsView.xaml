@@ -1,0 +1,131 @@
+<UserControl x:Class="EduMethodApp.Presentation.Views.TestsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BackgroundBrush}"
+             Loaded="OnLoaded">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="32,28">
+        <StackPanel MaxWidth="860">
+
+            <!-- ── Заголовок ──────────────────────────────────────────────── -->
+            <TextBlock Text="Тесты" Style="{StaticResource H1}" Margin="0,0,0,4"/>
+            <TextBlock Text="Выберите тему и проверьте свои знания"
+                       Style="{StaticResource Caption}" Margin="0,0,0,24"/>
+
+            <!-- ── Загрузка ───────────────────────────────────────────────── -->
+            <Border Visibility="{Binding IsBusy, Mode=OneWay,
+                                         Converter={StaticResource BoolToVisibility}}"
+                    HorizontalAlignment="Left" Margin="0,0,0,16">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="⏳ " FontSize="16"/>
+                    <TextBlock Text="Загружаем темы…" Style="{StaticResource Body}"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ── Пустое состояние ───────────────────────────────────────── -->
+            <StackPanel Visibility="{Binding IsEmpty, Mode=OneWay,
+                                             Converter={StaticResource BoolToVisibility}}"
+                        HorizontalAlignment="Center" Margin="0,60,0,0">
+                <TextBlock Text="✏️" FontSize="48" HorizontalAlignment="Center"/>
+                <TextBlock Text="Нет тем с тестами" Style="{StaticResource H3}"
+                           HorizontalAlignment="Center" Margin="0,12,0,8"/>
+                <TextBlock Text="Темы с вопросами появятся здесь"
+                           Style="{StaticResource Caption}" HorizontalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- ── Список модулей → темы ──────────────────────────────────── -->
+            <ItemsControl ItemsSource="{Binding Groups, Mode=OneWay}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,0,0,28">
+
+                            <!-- Заголовок модуля -->
+                            <TextBlock Text="{Binding ModuleTitle, Mode=OneWay}"
+                                       Style="{StaticResource H2}"
+                                       Margin="0,0,0,12"/>
+
+                            <!-- Карточки тем -->
+                            <ItemsControl ItemsSource="{Binding Topics, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Card}"
+                                                Margin="0,0,0,10">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="48"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+
+                                                <!-- Иконка -->
+                                                <Border Grid.Column="0"
+                                                        Width="40" Height="40"
+                                                        CornerRadius="10"
+                                                        VerticalAlignment="Center">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#4F63D2" Offset="0"/>
+                                                            <GradientStop Color="#7C3AED" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <TextBlock Text="✏️" FontSize="18"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"/>
+                                                </Border>
+
+                                                <!-- Название + кол-во вопросов -->
+                                                <StackPanel Grid.Column="1"
+                                                            VerticalAlignment="Center"
+                                                            Margin="14,0,12,0">
+                                                    <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                               Style="{StaticResource H3}"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                                        <TextBlock FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}">
+                                                            <Run Text="{Binding Questions.Count, Mode=OneWay}"/>
+                                                            <Run Text=" вопросов"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text=" · " FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                        <TextBlock FontSize="12"
+                                                                   Foreground="{DynamicResource TextSecondaryBrush}">
+                                                            <Run Text="~"/>
+                                                            <Run Text="{Binding EstimatedMinutes, Mode=OneWay}"/>
+                                                            <Run Text=" мин"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </StackPanel>
+
+                                                <!-- Кнопка "Начать тест" -->
+                                                <Button Grid.Column="2"
+                                                        Style="{DynamicResource PrimaryButton}"
+                                                        Padding="18,9"
+                                                        VerticalAlignment="Center"
+                                                        Command="{Binding DataContext.StartTestCommand,
+                                                                  RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="▶ " FontSize="12"
+                                                                   VerticalAlignment="Center"/>
+                                                        <TextBlock Text="Начать тест"
+                                                                   FontSize="13"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Button>
+
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

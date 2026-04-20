@@ -1,0 +1,980 @@
+<Window x:Class="EduMethodApp.Presentation.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:EduMethodApp.Application.ViewModels"
+        xmlns:views="clr-namespace:EduMethodApp.Presentation.Views"
+        Title="ЭМП — Электронно-методическое пособие"
+        Width="1280" Height="800" MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        WindowState="Maximized"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="{DynamicResource BackgroundBrush}"
+        FontFamily="Segoe UI"
+        TextOptions.TextFormattingMode="Display"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <Window.Resources>
+        <!-- DataTemplates -->
+        <DataTemplate DataType="{x:Type vm:HomeViewModel}">
+            <views:HomeView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ModulesViewModel}">
+            <views:ModulesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TopicViewModel}">
+            <views:TopicView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestViewModel}">
+            <views:TestView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TestsViewModel}">
+            <views:TestsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AiTutorViewModel}">
+            <views:AiTutorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+            <views:HistoryView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ConspectusViewModel}">
+            <views:ConspectusView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProgressViewModel}">
+            <views:ProgressView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BookmarksContainerViewModel}">
+            <views:BookmarksView/>
+        </DataTemplate>
+
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition>
+                <ColumnDefinition.Style>
+                    <Style TargetType="ColumnDefinition">
+                        <Setter Property="Width" Value="248"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFocusMode}" Value="True">
+                                <Setter Property="Width" Value="0"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ColumnDefinition.Style>
+            </ColumnDefinition>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ══════════════════════════════════════════════
+             БОКОВАЯ ПАНЕЛЬ
+             ══════════════════════════════════════════════ -->
+        <!-- Фон сайдбара -->
+        <Border Grid.Column="0" Background="{DynamicResource SidebarBrush}">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.4" Color="#000000" Direction="0"/>
+            </Border.Effect>
+        </Border>
+
+        <DockPanel Grid.Column="0">
+
+            <!-- ── Шапка: Логотип ── -->
+            <Border DockPanel.Dock="Top" Padding="20,22,20,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Иконка-логотип -->
+                    <Border Grid.Column="0" Width="40" Height="40" CornerRadius="10"
+                            Margin="0,0,12,0" VerticalAlignment="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#4F63D2" Offset="0"/>
+                                <GradientStop Color="#7C3AED" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#4F63D2" BlurRadius="14" ShadowDepth="0" Opacity="0.55"/>
+                        </Border.Effect>
+                        <TextBlock Text="ЭМП" Foreground="White" FontWeight="Bold"
+                                   FontSize="11" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" FontFamily="Segoe UI"/>
+                    </Border>
+
+                    <!-- Название и версия -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="ЭМП Пособие" Foreground="White"
+                                   FontWeight="SemiBold" FontSize="14" FontFamily="Segoe UI"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Border Background="#1E2240" CornerRadius="4" Padding="6,2"
+                                    BorderBrush="#2C3460" BorderThickness="1">
+                                <TextBlock Text="v4.0" Foreground="#818CF8"
+                                           FontSize="10" FontWeight="SemiBold" FontFamily="Segoe UI"/>
+                            </Border>
+                            <TextBlock Text="Проф. модули" Foreground="#3D4870"
+                                       FontSize="10" Margin="7,0,0,0" VerticalAlignment="Center"
+                                       FontFamily="Segoe UI"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ── Разделитель ── -->
+            <Rectangle DockPanel.Dock="Top" Height="1" Margin="20,0,20,0"
+                       Fill="{DynamicResource SidebarBorderBrush}"/>
+
+            <!-- ── Строка поиска ── -->
+            <Border DockPanel.Dock="Top" Padding="14,14,14,10">
+                <Border Background="{DynamicResource SidebarSurfaceBrush}" CornerRadius="10"
+                        BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <TextBox x:Name="searchBox"
+                                 Style="{DynamicResource SearchBox}"
+                                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="Transparent"
+                                 Padding="36,10,12,10"/>
+                        <TextBlock Text="⌕" Margin="11,0,0,2" VerticalAlignment="Center"
+                                   FontSize="16" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource TextMutedBrush}"/>
+                        <!-- Placeholder сайдбара -->
+                        <TextBlock Text="Поиск по темам…"
+                                   Margin="36,0,12,0" VerticalAlignment="Center"
+                                   FontSize="13" IsHitTestVisible="False"
+                                   Foreground="{DynamicResource TextMutedBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSearchQuery, Mode=OneWay}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+            </Border>
+
+            <!-- ── Навигация ── -->
+            <StackPanel DockPanel.Dock="Top" Margin="12,2,12,0">
+
+                <!-- ГЛАВНАЯ -->
+                <TextBlock Text="ГЛАВНАЯ" Foreground="{DynamicResource SidebarBorderBrush}"
+                           FontSize="9" FontWeight="Bold" Margin="10,0,0,7"
+                           FontFamily="Segoe UI"/>
+
+                <Button Command="{Binding NavigateHomeCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Home}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                            <!-- активная полоска -->
+                            <ColumnDefinition Width="3"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- Иконка -->
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                VerticalAlignment="Center">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#4F63D2" Offset="0"/>
+                                    <GradientStop Color="#7C3AED" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="⌂" FontSize="15" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- Текст -->
+                        <TextBlock Grid.Column="1" Text="Главная" Foreground="#D4D9EF"
+                                   FontSize="13" FontFamily="Segoe UI"
+                                   VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </Grid>
+                </Button>
+
+                <!-- Разделитель -->
+                <Rectangle Height="1" Margin="10,10,10,10"
+                           Fill="{DynamicResource SidebarBorderBrush}" Opacity="0.6"/>
+
+                <!-- ОБУЧЕНИЕ -->
+                <TextBlock Text="ОБУЧЕНИЕ" Foreground="{DynamicResource SidebarBorderBrush}"
+                           FontSize="9" FontWeight="Bold" Margin="10,0,0,7"
+                           FontFamily="Segoe UI"/>
+
+                <!-- Учебные модули -->
+                <Button Command="{Binding NavigateModulesCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Modules}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="📚" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="Учебные модули" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Темы и разделы" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <!-- Бейдж непрочитанных тем -->
+                        <Border Grid.Column="2" CornerRadius="10" Padding="6,2"
+                                VerticalAlignment="Center" Margin="4,0,0,0"
+                                Visibility="{Binding HasUnreadTopics,
+                                             Converter={StaticResource BoolToVisibility}}">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#F59E0B" Offset="0"/>
+                                    <GradientStop Color="#EF4444" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <TextBlock Text="{Binding UnreadTopicsBadge, Mode=OneWay}"
+                                       FontSize="10" FontWeight="Bold" Foreground="White"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Button>
+
+                <!-- Тесты -->
+                <Button Command="{Binding NavigateTestsCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Tests}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="✏️" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="Тесты" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Прохождение и история" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- ИИ-ассистент -->
+                <Button Command="{Binding NavigateAiCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Ai}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="🤖" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="ИИ-ассистент" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Умный помощник" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- Конспекты -->
+                <Button Command="{Binding NavigateConspectusCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Conspectus}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="📝" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="Конспекты" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Учебные материалы" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- История тестов -->
+                <Button Command="{Binding NavigateHistoryCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=History}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="📊" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="История тестов" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Результаты и прогресс" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- Прогресс -->
+                <Button Command="{Binding NavigateProgressCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Progress}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="📈" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="Прогресс" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Статистика и достижения" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- ── Закладки ── -->
+                <Button Command="{Binding NavigateBookmarksCommand, Mode=OneWay}"
+                        Padding="12,10"
+                        Style="{Binding ActiveTab,
+                                Converter={StaticResource TabToStyleConverter},
+                                ConverterParameter=Bookmarks}">
+                    <Grid Width="200">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="36"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                                Background="{DynamicResource SidebarSurfaceBrush}"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="★" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="#F59E0B"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
+                            <TextBlock Text="Закладки" Foreground="#D4D9EF"
+                                       FontSize="13" FontFamily="Segoe UI"/>
+                            <TextBlock Text="Избранное и повторение" Foreground="#3D4870"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+            </StackPanel>
+
+            <!-- ── Прокси DataContext для Popup ── -->
+            <FrameworkElement x:Name="DataContextProxy" DataContext="{Binding}"
+                              Visibility="Collapsed" DockPanel.Dock="Top"/>
+
+            <!-- ── Popup результатов поиска ── -->
+            <Popup IsOpen="{Binding HasSearchResults, Mode=OneWay}"
+                   PlacementTarget="{Binding ElementName=searchBox}"
+                   StaysOpen="False" AllowsTransparency="True">
+                <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="12"
+                        Margin="6" Effect="{DynamicResource CardShadow}"
+                        BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                        MinWidth="230" MaxWidth="310">
+                    <StackPanel>
+                        <Border Padding="12,10,12,8"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                            <TextBlock Text="Результаты поиска" FontSize="11" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding DataContext.SearchResults,
+                                      Source={x:Reference DataContextProxy}, Mode=OneWay}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{DynamicResource IconButton}"
+                                            HorizontalContentAlignment="Left" Padding="12,8"
+                                            Command="{Binding DataContext.NavigateSearchResultCommand,
+                                                      Source={x:Reference DataContextProxy}, Mode=OneWay}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding TopicTitle, Mode=OneWay}"
+                                                       FontWeight="SemiBold" FontSize="13"
+                                                       Foreground="{DynamicResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock FontSize="11" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <Run Text="{Binding ModuleTitle, Mode=OneWay}"/>
+                                                <Run Text=" ›"/>
+                                                <Run Text="{Binding SectionTitle, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Popup>
+
+            <!-- ── Профиль пользователя ── -->
+            <Border x:Name="ProfileFooter"
+                    DockPanel.Dock="Bottom"
+                    Background="{DynamicResource SidebarSurfaceBrush}"
+                    BorderBrush="{DynamicResource SidebarBorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,10">
+                <Button x:Name="ProfileSwitchButton"
+                        Cursor="Hand"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        HorizontalContentAlignment="Stretch"
+                        Click="ProfileSwitchButton_Click">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- Аватар -->
+                        <Border Width="34" Height="34" CornerRadius="8"
+                                Background="#818CF8" Margin="0,0,10,0">
+                            <TextBlock x:Name="ProfileAvatarText"
+                                       Text="С"
+                                       FontSize="15" FontWeight="Bold"
+                                       Foreground="White"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <!-- Имя -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock x:Name="ProfileNameText"
+                                       Text="Студент"
+                                       FontSize="12" FontWeight="SemiBold"
+                                       Foreground="#D4D9EF"/>
+                            <TextBlock Text="Сменить профиль"
+                                       FontSize="10" Foreground="#818CF8"
+                                       Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <!-- Иконка -->
+                        <TextBlock Grid.Column="2" Text="⇄"
+                                   FontSize="16" Foreground="#818CF8"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Button>
+            </Border>
+
+            <!-- ── XP / Уровень ── -->
+            <Border DockPanel.Dock="Bottom"
+                    Background="{DynamicResource SidebarSurfaceBrush}"
+                    BorderBrush="{DynamicResource SidebarBorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,12"
+                    DataContext="{Binding Gamification}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Width="32" Height="32" CornerRadius="8"
+                                Background="#0D0F1E" Margin="0,0,10,0"
+                                BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1">
+                            <TextBlock Text="{Binding LevelEmoji}" FontSize="14"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding LevelLabel}" Foreground="#D4D9EF"
+                                       FontSize="12" FontWeight="SemiBold" FontFamily="Segoe UI"/>
+                            <TextBlock Text="{Binding StreakLabel}" Foreground="#818CF8"
+                                       FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Foreground="#F59E0B" FontWeight="Bold"
+                                   FontSize="11" VerticalAlignment="Center">
+                            <Run Text="{Binding TotalXp, Mode=OneWay}"/><Run Text=" XP"/>
+                        </TextBlock>
+                    </Grid>
+                    <Border CornerRadius="3" Height="6"
+                            Background="#1E2240"
+                            ClipToBounds="True">
+                        <ProgressBar Value="{Binding LevelProgress, Mode=OneWay}"
+                                     Maximum="1"
+                                     Background="Transparent"
+                                     BorderThickness="0">
+                            <ProgressBar.Foreground>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                    <GradientStop Color="#F59E0B" Offset="0"/>
+                                    <GradientStop Color="#EF4444" Offset="1"/>
+                                </LinearGradientBrush>
+                            </ProgressBar.Foreground>
+                        </ProgressBar>
+                    </Border>
+                    <TextBlock Text="{Binding XpProgressText}" Foreground="#3D4870"
+                               FontSize="9" FontFamily="Segoe UI" Margin="0,4,0,0"
+                               HorizontalAlignment="Right"/>
+                </StackPanel>
+            </Border>
+
+            <!-- ── Нижняя секция: переключатель темы ── -->
+            <Border DockPanel.Dock="Bottom"
+                    Background="{DynamicResource SidebarSurfaceBrush}"
+                    BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="0,1,0,0"
+                    Padding="18,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Иконка темы -->
+                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
+                            Background="#0D0F1E"
+                            BorderBrush="{DynamicResource SidebarBorderBrush}" BorderThickness="1"
+                            Margin="0,0,10,0">
+                        <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="14">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="☀️"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                            <Setter Property="Text" Value="🌙"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+
+                    <!-- Лейбл темы -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Foreground="#D4D9EF" FontSize="12" FontFamily="Segoe UI" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Светлая тема"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDarkTheme}" Value="True">
+                                            <Setter Property="Text" Value="Тёмная тема"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Foreground="#3D4870" FontSize="10" FontFamily="Segoe UI" Margin="0,2,0,0"
+                                   Text="Переключить вид"/>
+                    </StackPanel>
+
+                    <!-- Тоггл -->
+                    <CheckBox Grid.Column="2" Style="{DynamicResource ThemeToggle}"
+                              IsChecked="{Binding IsDarkTheme, Mode=TwoWay}"
+                              VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Spacer -->
+            <Border/>
+        </DockPanel>
+
+        <!-- ══════════════════════════════════════════════
+             ОСНОВНОЙ КОНТЕНТ
+             ══════════════════════════════════════════════ -->
+        <DockPanel Grid.Column="1">
+
+            <!-- ── Топ-бар ── -->
+            <Border DockPanel.Dock="Top"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                    Padding="24,0">
+                <Grid Height="54">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Кнопка Назад -->
+                    <Button Grid.Column="0"
+                            Style="{DynamicResource GhostButton}"
+                            Command="{Binding GoBackCommand, Mode=OneWay}"
+                            Visibility="{Binding Navigation.CanGoBack,
+                                         Converter={StaticResource BoolToVisibility}}"
+                            Padding="10,7" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="←" FontSize="15" Margin="0,0,6,0"
+                                       VerticalAlignment="Center"/>
+                            <TextBlock Text="Назад" FontSize="13" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+
+                    <!-- Breadcrumb навигация -->
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal">
+                        <ItemsControl ItemsSource="{Binding Breadcrumbs, Mode=OneWay}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <!-- Separator › (not shown for first item) -->
+                                        <TextBlock Text=" › " FontSize="13"
+                                                   Foreground="{DynamicResource TextMutedBrush}"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{Binding Data,
+                                                       Converter={StaticResource NullToVisibility}}"/>
+                                        <!-- Breadcrumb label — clickable if has Data -->
+                                        <TextBlock Text="{Binding Title}" FontSize="13"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   MaxWidth="220"
+                                                   Cursor="{Binding Data,
+                                                       Converter={StaticResource NullToCursor}}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="FontWeight" Value="Normal"/>
+                                                    <Setter Property="Foreground"
+                                                            Value="{DynamicResource TextSecondaryBrush}"/>
+                                                    <Style.Triggers>
+                                                        <!-- Last item (no Data means it's a tab label, Data!=null means section/topic) -->
+                                                        <DataTrigger Binding="{Binding Data}" Value="{x:Null}">
+                                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                                            <Setter Property="Foreground"
+                                                                    Value="{DynamicResource TextPrimaryBrush}"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Прогресс-бар (загрузка) -->
+                    <ProgressBar Grid.Column="0" Grid.ColumnSpan="3"
+                                 VerticalAlignment="Bottom"
+                                 Style="{DynamicResource SlimProgress}"
+                                 IsIndeterminate="True" Height="3"
+                                 Visibility="{Binding Navigation.Current.IsBusy,
+                                              Converter={StaticResource BoolToVisibility}}"/>
+
+                    <!-- ── Кнопки справа: горячие клавиши + свернуть + свернуть панель + выход ── -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                VerticalAlignment="Center" Margin="0,0,4,0">
+
+                        <!-- Кнопка: горячие клавиши -->
+                        <Button x:Name="HotkeysButton"
+                                ToolTip="Горячие клавиши"
+                                Click="HotkeysButton_Click"
+                                Padding="0" Width="36" Height="36"
+                                Margin="0,0,6,0" Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd"
+                                                        Background="{DynamicResource Surface2Brush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1" CornerRadius="9">
+                                                    <TextBlock Text="⌨" FontSize="15"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background"
+                                                                Value="{DynamicResource PrimaryLightBrush}"/>
+                                                        <Setter TargetName="Bd" Property="BorderBrush"
+                                                                Value="{DynamicResource PrimaryBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.75"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Кнопка: свернуть окно -->
+                        <Button Click="MinimizeButton_Click"
+                                ToolTip="Свернуть окно"
+                                Padding="0" Width="36" Height="36"
+                                Margin="0,0,6,0" Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd"
+                                                        Background="{DynamicResource Surface2Brush}"
+                                                        BorderBrush="{DynamicResource BorderBrush}"
+                                                        BorderThickness="1" CornerRadius="9">
+                                                    <TextBlock Text="─" FontSize="13"
+                                                               HorizontalAlignment="Center"
+                                                               VerticalAlignment="Center"
+                                                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background"
+                                                                Value="{DynamicResource Surface2Brush}"/>
+                                                        <Setter TargetName="Bd" Property="BorderBrush"
+                                                                Value="{DynamicResource BorderStrongBrush}"/>
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.8"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.6"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+
+                        <!-- Кнопка: свернуть/развернуть боковую панель -->
+                        <Button Command="{Binding ToggleFocusModeCommand, Mode=OneWay}"
+                                ToolTip="Свернуть/развернуть панель (F11)"
+                                Padding="0" Width="36" Height="36"
+                                Margin="0,0,6,0" Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Background" Value="{DynamicResource Surface2Brush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd"
+                                                        Background="{TemplateBinding Background}"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        CornerRadius="9"
+                                                        SnapsToDevicePixels="True">
+                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background"
+                                                                Value="{DynamicResource PrimaryLightBrush}"/>
+                                                        <Setter TargetName="Bd" Property="BorderBrush"
+                                                                Value="{DynamicResource PrimaryBrush}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.75"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                            <TextBlock FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextSecondaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="◀"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsFocusMode}" Value="True">
+                                                <Setter Property="Text" Value="▶"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Button>
+
+                        <!-- Кнопка: Выход -->
+                        <Button Click="ExitButton_Click"
+                                ToolTip="Выйти из приложения"
+                                Padding="0" Height="36"
+                                MinWidth="100" Cursor="Hand">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd"
+                                                        CornerRadius="9"
+                                                        SnapsToDevicePixels="True"
+                                                        Padding="14,0">
+                                                    <Border.Background>
+                                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                            <GradientStop Color="#FF4040" Offset="0"/>
+                                                            <GradientStop Color="#C0392B" Offset="1"/>
+                                                        </LinearGradientBrush>
+                                                    </Border.Background>
+                                                    <Border.Effect>
+                                                        <DropShadowEffect Color="#FF4040"
+                                                                          BlurRadius="10"
+                                                                          ShadowDepth="0"
+                                                                          Opacity="0.5"/>
+                                                    </Border.Effect>
+                                                    <ContentPresenter HorizontalAlignment="Center"
+                                                                      VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsPressed" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.65"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </Button.Style>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- Sign-out icon -->
+                                <Viewbox Width="15" Height="15" Margin="0,0,7,0"
+                                         VerticalAlignment="Center" Stretch="Uniform">
+                                    <Path Fill="White" 
+                                          Data="M16,17V14H9V10H16V7L21,12L16,17M14,2A2,2 0 0,1 16,4V6H14V4H5V20H14V18H16V20A2,2 0 0,1 14,22H5A2,2 0 0,1 3,20V4A2,2 0 0,1 5,2H14Z"/>
+                                </Viewbox>
+                                <TextBlock Text="Выход" FontSize="12" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Foreground="White"/>
+                            </StackPanel>
+                        </Button>
+
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ── Контентная область (с анимацией перехода) ── -->
+            <Border x:Name="ContentArea"
+                    Background="{DynamicResource BackgroundBrush}"
+                    Style="{DynamicResource ContentArea}">
+                <ContentPresenter x:Name="ContentPresenterMain"
+                                  Content="{Binding Navigation.Current, Mode=OneWay}"/>
+            </Border>
+
+        </DockPanel>
+
+        <!-- ══ Toast Overlay ══ -->
+        <StackPanel x:Name="ToastHost"
+                    Grid.Column="0" Grid.ColumnSpan="2"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    Margin="0,0,24,24"
+                    Panel.ZIndex="999"/>
+
+        <!-- ══ Hotkeys Popup ══ -->
+        <Popup x:Name="HotkeysPopup"
+               Grid.Column="0" Grid.ColumnSpan="2"
+               PlacementTarget="{Binding ElementName=HotkeysButton}"
+               Placement="Bottom"
+               StaysOpen="False"
+               AllowsTransparency="True"
+               Panel.ZIndex="1000">
+            <Border Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1" CornerRadius="12"
+                    Padding="20,16" Margin="8">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.25" Color="#000000"/>
+                </Border.Effect>
+                <StackPanel Width="280">
+                    <TextBlock Text="⌨  Горячие клавиши" FontSize="13" FontWeight="SemiBold"
+                               Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                    <!-- Navigation -->
+                    <TextBlock Text="НАВИГАЦИЯ" FontSize="9" FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
+                    <Grid Margin="0,0,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Поиск по сайдбару" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="6,2"><TextBlock Text="Ctrl + F" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                    </Grid>
+                    <Grid Margin="0,0,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Глобальный поиск" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="6,2"><TextBlock Text="Ctrl + K" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                    </Grid>
+                    <Grid Margin="0,0,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Назад" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="6,2"><TextBlock Text="Escape" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                    </Grid>
+                    <Grid Margin="0,0,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Следующая / Пред. тема" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="6,2"><TextBlock Text="Ctrl + → / ←" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                    </Grid>
+                    <!-- View -->
+                    <Rectangle Height="1" Margin="0,10,0,10" Fill="{DynamicResource BorderBrush}"/>
+                    <TextBlock Text="ВИД" FontSize="9" FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
+                    <Grid Margin="0,0,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Скрыть / показать панель" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <Border Grid.Column="1" Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="6,2"><TextBlock Text="F11" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                    </Grid>
+                    <!-- Sections -->
+                    <Rectangle Height="1" Margin="0,10,0,10" Fill="{DynamicResource BorderBrush}"/>
+                    <TextBlock Text="РАЗДЕЛЫ (Alt + цифра)" FontSize="9" FontWeight="Bold"
+                               Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,6"/>
+                    <Grid Margin="0,0,0,3"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Главная / Модули / ИИ" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="5,2" Margin="0,0,3,0"><TextBlock Text="Alt+1" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="5,2" Margin="0,0,3,0"><TextBlock Text="Alt+2" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                            <Border Background="{DynamicResource Surface2Brush}" CornerRadius="4" Padding="5,2"><TextBlock Text="Alt+3" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/></Border>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Popup>
+
+    </Grid>
+</Window>

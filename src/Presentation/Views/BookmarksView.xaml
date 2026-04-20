@@ -1,0 +1,210 @@
+<UserControl x:Class="EduMethodApp.Presentation.Views.BookmarksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BackgroundBrush}"
+             Loaded="OnLoaded">
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.25"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="40,32">
+        <StackPanel MaxWidth="820">
+
+            <!-- ── Заголовок ── -->
+            <StackPanel Margin="0,0,0,28">
+                <TextBlock Text="Закладки и повторение" Style="{StaticResource H1}"/>
+                <TextBlock Text="Сохранённые темы и список для повторения по интервальному методу"
+                           Style="{StaticResource Caption}" Margin="0,6,0,0"/>
+            </StackPanel>
+
+            <!-- ── Вкладки ── -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                <Button x:Name="BtnBookmarks"
+                        Style="{DynamicResource PrimaryButton}"
+                        Content="★  Закладки"
+                        Click="OnShowBookmarks"
+                        Margin="0,0,8,0"/>
+                <Button x:Name="BtnSpaced"
+                        Style="{DynamicResource GhostButton}"
+                        Content="🔁  На повторение"
+                        Click="OnShowSpaced"/>
+            </StackPanel>
+
+            <!-- ══════════════════════════════════════
+                 ПАНЕЛЬ ЗАКЛАДОК
+                 ══════════════════════════════════════ -->
+            <StackPanel x:Name="BookmarksPanel">
+
+                <!-- Loading -->
+                <Border Visibility="{Binding Bookmarks.IsBusy,
+                                     Converter={StaticResource BoolToVisibility}}"
+                        HorizontalAlignment="Left" Padding="16,10"
+                        Background="{DynamicResource SurfaceBrush}" CornerRadius="8"
+                        Margin="0,0,0,16">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="⏳" FontSize="15" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Загрузка…" Foreground="{DynamicResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Пусто -->
+                <Border Visibility="{Binding Bookmarks.IsEmpty,
+                                     Converter={StaticResource BoolToVisibility}}"
+                        Background="{DynamicResource SurfaceBrush}" CornerRadius="12"
+                        Padding="32" Margin="0,0,0,16">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="☆" FontSize="40" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource TextMutedBrush}" Margin="0,0,0,12"/>
+                        <TextBlock Text="Нет сохранённых закладок"
+                                   Style="{StaticResource H3}" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Открывайте темы и нажимайте ★ чтобы добавить в избранное"
+                                   Style="{StaticResource Caption}" HorizontalAlignment="Center"
+                                   Margin="0,6,0,0" TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Список -->
+                <ItemsControl ItemsSource="{Binding Bookmarks.Bookmarks}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Info -->
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <Border Background="#F0F1FF" CornerRadius="5" Padding="6,3"
+                                                    Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding ModuleName, Mode=OneWay}"
+                                                           Foreground="{DynamicResource PrimaryBrush}"
+                                                           FontSize="10" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="{DynamicResource SurfaceBrush}"
+                                                    CornerRadius="5" Padding="6,3"
+                                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                                <TextBlock Text="{Binding SectionName, Mode=OneWay}"
+                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                           FontSize="10"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                   Style="{StaticResource H3}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+
+                                    <!-- Buttons -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center" Margin="16,0,0,0">
+                                        <Button Style="{DynamicResource PrimaryButton}"
+                                                Command="{Binding OpenCommand, Mode=OneWay}"
+                                                Content="Открыть" Margin="0,0,8,0"
+                                                Padding="14,8"/>
+                                        <Button Style="{DynamicResource GhostButton}"
+                                                Command="{Binding RemoveCommand, Mode=OneWay}"
+                                                Content="✕" Padding="10,8"
+                                                ToolTip="Удалить из закладок"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- ══════════════════════════════════════
+                 ПАНЕЛЬ SPACED REPETITION
+                 ══════════════════════════════════════ -->
+            <StackPanel x:Name="SpacedPanel" Visibility="Collapsed">
+
+                <!-- Описание метода -->
+                <Border Background="#F0F1FF" CornerRadius="12" Padding="18,14"
+                        BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="1"
+                        Margin="0,0,0,20">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="🔁" FontSize="20" Margin="0,0,14,0" VerticalAlignment="Top"/>
+                        <StackPanel>
+                            <TextBlock Text="Интервальное повторение" FontWeight="SemiBold"
+                                       FontSize="13" Foreground="{DynamicResource PrimaryBrush}"/>
+                            <TextBlock TextWrapping="Wrap" FontSize="12"
+                                       Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0">
+                                Ниже — темы, которые вы не открывали более 7 дней.
+                                Регулярное повторение укрепляет долгосрочную память.
+                            </TextBlock>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Пусто -->
+                <Border Visibility="{Binding Spaced.IsEmpty,
+                                     Converter={StaticResource BoolToVisibility}}"
+                        Background="{DynamicResource SurfaceBrush}" CornerRadius="12"
+                        Padding="32" Margin="0,0,0,16">
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="✅" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+                        <TextBlock Text="Все темы актуальны" Style="{StaticResource H3}"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="Нет тем, требующих повторения в ближайшее время"
+                                   Style="{StaticResource Caption}" HorizontalAlignment="Center"
+                                   Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Список -->
+                <ItemsControl ItemsSource="{Binding Spaced.StaleTopics}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Padding="20,16" Margin="0,0,0,10">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Info -->
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <Border Background="#FEF3C7" CornerRadius="5" Padding="6,3"
+                                                    Margin="0,0,6,0">
+                                                <TextBlock Text="{Binding DaysAgoText, Mode=OneWay}"
+                                                           Foreground="#B45309"
+                                                           FontSize="10" FontWeight="SemiBold"/>
+                                            </Border>
+                                            <Border Background="#F0F1FF" CornerRadius="5" Padding="6,3">
+                                                <TextBlock Text="{Binding ModuleName, Mode=OneWay}"
+                                                           Foreground="{DynamicResource PrimaryBrush}"
+                                                           FontSize="10"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding Title, Mode=OneWay}"
+                                                   Style="{StaticResource H3}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding SectionName, Mode=OneWay}"
+                                                   Style="{StaticResource Caption}" Margin="0,2,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- Open -->
+                                    <Button Grid.Column="1" Style="{DynamicResource PrimaryButton}"
+                                            Command="{Binding OpenCommand, Mode=OneWay}"
+                                            Content="Повторить" Padding="14,8"
+                                            VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

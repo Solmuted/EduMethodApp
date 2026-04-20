@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EduMethodApp</RootNamespace>
+    <AssemblyName>EduMethodApp</AssemblyName>
+    <Platforms>AnyCPU</Platforms>
+  </PropertyGroup>
+
+  <!-- All source layers compiled into one executable for simplicity.
+       For a true multi-project solution, split into separate .csproj files. -->
+
+  <ItemGroup>
+    <!-- MVVM Toolkit -->
+
+    <!-- EF Core + SQLite -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+    </PackageReference>
+
+    <!-- DI -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="8.0.0" />
+
+    <!-- Export: Word / Excel -->
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.0.2" />
+
+    <!-- Export: PDF -->
+    <PackageReference Include="QuestPDF" Version="2024.10.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Embed appsettings -->
+    <Content Include="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Compile all source layers -->
+  <ItemGroup>
+    <Compile Include="..\Core\**\*.cs" LinkBase="Core"/>
+    <Compile Include="..\Application\**\*.cs" LinkBase="Application"/>
+    <Compile Include="..\Infrastructure\**\*.cs" LinkBase="Infrastructure"/>
+  </ItemGroup>
+
+  <!-- XpWidget.xaml — snippet file, not a standalone UserControl; exclude from compilation -->
+  <ItemGroup>
+    <Page Remove="Views\XpWidget.xaml"/>
+    <None Include="Views\XpWidget.xaml"/>
+  </ItemGroup>
+
+
+</Project>

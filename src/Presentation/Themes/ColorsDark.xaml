@@ -1,0 +1,104 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ══════════════════════════════════════════════════════════════════
+         ТЁМНАЯ ТЕМА — Сбалансированная, не перегруженная
+         ══════════════════════════════════════════════════════════════════ -->
+
+    <!-- Основные цвета -->
+    <Color x:Key="PrimaryColor">#818CF8</Color>
+    <Color x:Key="PrimaryDarkColor">#6366F1</Color>
+    <Color x:Key="PrimaryLightColor">#1E2045</Color>
+    <Color x:Key="AccentColor">#34D399</Color>
+    <Color x:Key="AccentLightColor">#064E3B</Color>
+
+    <!-- Фон и поверхности -->
+    <Color x:Key="BackgroundColor">#0D0F1A</Color>
+    <Color x:Key="SurfaceColor">#161926</Color>
+    <Color x:Key="Surface2Color">#1C2035</Color>
+    <Color x:Key="SidebarColor">#0A0C18</Color>
+    <Color x:Key="SidebarSurface">#13172A</Color>
+    <Color x:Key="SidebarBorderColor">#1F2540</Color>
+
+    <!-- Текст -->
+    <Color x:Key="TextPrimaryColor">#F0F2FA</Color>
+    <Color x:Key="TextSecondaryColor">#8892B0</Color>
+    <Color x:Key="TextMutedColor">#4A5580</Color>
+    <Color x:Key="SidebarTextColor">#9BA8C8</Color>
+    <Color x:Key="SidebarTextMutedColor">#3D4870</Color>
+
+    <!-- Границы -->
+    <Color x:Key="BorderColor">#1E2540</Color>
+    <Color x:Key="BorderStrongColor">#28305A</Color>
+
+    <!-- Статусы -->
+    <Color x:Key="DangerColor">#F87171</Color>
+    <Color x:Key="SuccessColor">#34D399</Color>
+    <Color x:Key="WarningColor">#FBBF24</Color>
+    <Color x:Key="InfoColor">#60A5FA</Color>
+    <!-- Семантические фоны (результаты теста, календарь) -->
+    <Color x:Key="SuccessBgColor">#052E16</Color>
+    <Color x:Key="SuccessBgAltColor">#0A2E1A</Color>
+    <Color x:Key="SuccessBorderColor">#166534</Color>
+    <Color x:Key="DangerBgColor">#2D0A0A</Color>
+    <Color x:Key="DangerBgAltColor">#1F0606</Color>
+    <Color x:Key="DangerBorderColor">#991B1B</Color>
+    <Color x:Key="WarnBgColor">#292105</Color>
+    <Color x:Key="HeatLevel0Color">#1E2540</Color>
+
+    <!-- ── Кисти ── -->
+    <SolidColorBrush x:Key="PrimaryBrush"          Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="PrimaryDarkBrush"      Color="{StaticResource PrimaryDarkColor}"/>
+    <SolidColorBrush x:Key="PrimaryLightBrush"     Color="{StaticResource PrimaryLightColor}"/>
+    <SolidColorBrush x:Key="AccentBrush"           Color="{StaticResource AccentColor}"/>
+    <SolidColorBrush x:Key="AccentLightBrush"      Color="{StaticResource AccentLightColor}"/>
+    <SolidColorBrush x:Key="BackgroundBrush"       Color="{StaticResource BackgroundColor}"/>
+    <SolidColorBrush x:Key="SurfaceBrush"          Color="{StaticResource SurfaceColor}"/>
+    <SolidColorBrush x:Key="Surface2Brush"         Color="{StaticResource Surface2Color}"/>
+    <SolidColorBrush x:Key="SidebarBrush"          Color="{StaticResource SidebarColor}"/>
+    <SolidColorBrush x:Key="SidebarSurfaceBrush"   Color="{StaticResource SidebarSurface}"/>
+    <SolidColorBrush x:Key="SidebarBorderBrush"    Color="{StaticResource SidebarBorderColor}"/>
+    <SolidColorBrush x:Key="SidebarTextBrush"      Color="{StaticResource SidebarTextColor}"/>
+    <SolidColorBrush x:Key="SidebarActiveBrush"    Color="{StaticResource PrimaryColor}"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush"      Color="{StaticResource TextPrimaryColor}"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush"    Color="{StaticResource TextSecondaryColor}"/>
+    <SolidColorBrush x:Key="TextMutedBrush"        Color="{StaticResource TextMutedColor}"/>
+    <SolidColorBrush x:Key="BorderBrush"           Color="{StaticResource BorderColor}"/>
+    <SolidColorBrush x:Key="BorderStrongBrush"     Color="{StaticResource BorderStrongColor}"/>
+    <SolidColorBrush x:Key="DangerBrush"           Color="{StaticResource DangerColor}"/>
+    <SolidColorBrush x:Key="SuccessBrush"          Color="{StaticResource SuccessColor}"/>
+    <SolidColorBrush x:Key="WarningBrush"          Color="{StaticResource WarningColor}"/>
+    <SolidColorBrush x:Key="SuccessBgBrush"        Color="{StaticResource SuccessBgColor}"/>
+    <SolidColorBrush x:Key="SuccessBgAltBrush"     Color="{StaticResource SuccessBgAltColor}"/>
+    <SolidColorBrush x:Key="SuccessBorderBrush"    Color="{StaticResource SuccessBorderColor}"/>
+    <SolidColorBrush x:Key="DangerBgBrush"         Color="{StaticResource DangerBgColor}"/>
+    <SolidColorBrush x:Key="DangerBgAltBrush"      Color="{StaticResource DangerBgAltColor}"/>
+    <SolidColorBrush x:Key="DangerBorderBrush"     Color="{StaticResource DangerBorderColor}"/>
+    <SolidColorBrush x:Key="WarnBgBrush"           Color="{StaticResource WarnBgColor}"/>
+    <SolidColorBrush x:Key="HeatLevel0Brush"       Color="{StaticResource HeatLevel0Color}"/>
+
+    <!-- Toast (GamificationToast) — тёмная тема -->
+    <Color x:Key="ToastBackgroundColor">#2D3748</Color>
+    <Color x:Key="ToastEmojiBackgroundColor">#1A202C</Color>
+    <Color x:Key="ToastTitleColor">#F0F2FA</Color>
+    <Color x:Key="ToastDescColor">#A5B4FC</Color>
+    <SolidColorBrush x:Key="ToastBackgroundBrush"     Color="{StaticResource ToastBackgroundColor}"/>
+    <SolidColorBrush x:Key="ToastEmojiBackgroundBrush" Color="{StaticResource ToastEmojiBackgroundColor}"/>
+    <SolidColorBrush x:Key="ToastTitleBrush"          Color="{StaticResource ToastTitleColor}"/>
+    <SolidColorBrush x:Key="ToastDescBrush"           Color="{StaticResource ToastDescColor}"/>
+
+    <!-- Градиенты -->
+    <LinearGradientBrush x:Key="PrimaryGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#818CF8" Offset="0"/>
+        <GradientStop Color="#A78BFA" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeroGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#0D0F1A" Offset="0"/>
+        <GradientStop Color="#161C38" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="AccentGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#34D399" Offset="0"/>
+        <GradientStop Color="#22D3EE" Offset="1"/>
+    </LinearGradientBrush>
+
+</ResourceDictionary>

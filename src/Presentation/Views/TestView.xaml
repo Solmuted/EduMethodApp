@@ -1,0 +1,492 @@
+<UserControl x:Class="EduMethodApp.Presentation.Views.TestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource BackgroundBrush}"
+             Loaded="OnLoaded">
+
+    <UserControl.Triggers>
+        <EventTrigger RoutedEvent="Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetProperty="Opacity"
+                                     From="0" To="1" Duration="0:0:0.3"/>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </UserControl.Triggers>
+
+    <Grid>
+        <!-- ── ERROR Banner ───────────────────────────────────────────────── -->
+        <Border VerticalAlignment="Bottom" HorizontalAlignment="Stretch"
+                Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource DangerBrush}" BorderThickness="0,2,0,0"
+                Padding="24,14" Panel.ZIndex="10"
+                Visibility="{Binding HasError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="⚠ " FontSize="16" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding ErrorMessage, Mode=OneWay}"
+                           Foreground="{DynamicResource DangerBrush}" FontSize="13" TextWrapping="Wrap"
+                           VerticalAlignment="Center" MaxWidth="800"/>
+            </StackPanel>
+        </Border>
+
+        <!-- ── START Screen ────────────────────────────────────────────────── -->
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="480"
+                    Visibility="{Binding IsNotStarted, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="📝" FontSize="56" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+            <TextBlock Text="Тест по теме" Style="{StaticResource H2}"
+                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            <TextBlock Text="Ответьте на вопросы, чтобы проверить знания"
+                       Style="{StaticResource Body}" Foreground="{DynamicResource TextSecondaryBrush}"
+                       HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+            <!-- Question count badge -->
+            <Border HorizontalAlignment="Center" Margin="0,0,0,28"
+                    Background="{DynamicResource PrimaryLightBrush}" CornerRadius="20" Padding="20,10">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="❓" FontSize="15" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock VerticalAlignment="Center" FontSize="14">
+                        <Run Text="{Binding TotalQuestions, Mode=OneWay}" FontWeight="Bold"
+                             Foreground="{DynamicResource PrimaryBrush}"/>
+                        <Run Text=" вопросов" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Button Style="{DynamicResource PrimaryButton}"
+                    Command="{Binding StartCommand, Mode=OneWay}"
+                    HorizontalAlignment="Center" Padding="36,14">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="▶ " FontSize="14"/>
+                    <TextBlock Text="Начать тест" FontSize="15"/>
+                </StackPanel>
+            </Button>
+        </StackPanel>
+
+        <!-- ── IN-PROGRESS Screen ──────────────────────────────────────────── -->
+        <Grid Visibility="{Binding IsInProgress, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Progress Header -->
+            <Border Grid.Row="0" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1"
+                    Padding="32,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                            <TextBlock FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}">
+                                <Run Text="Вопрос "/>
+                                <Run Text="{Binding CurrentIndex, Mode=OneWay}" FontWeight="Bold"
+                                     Foreground="{DynamicResource PrimaryBrush}"/>
+                                <Run Text=" из "/>
+                                <Run Text="{Binding TotalCount, Mode=OneWay}" FontWeight="Bold"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <ProgressBar Style="{DynamicResource SlimProgress}" Height="6"
+                                     Maximum="{Binding TotalCount, Mode=OneWay}"
+                                     Value="{Binding CurrentIndex, Mode=OneWay}" Width="400"/>
+                    </StackPanel>
+
+                    <!-- Timer -->
+                    <Border Grid.Column="1" Background="{DynamicResource PrimaryLightBrush}" CornerRadius="8" Padding="14,8">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="⏱ " FontSize="14"/>
+                            <TextBlock FontSize="16" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryBrush}"
+                                       Text="{Binding TimeElapsed, Converter={StaticResource SecondsToTimeConverter}, Mode=OneWay}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Question Area -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="40,28">
+                <StackPanel MaxWidth="700">
+                    <!-- Question Text -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,24">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Background="{DynamicResource PrimaryBrush}"
+                                        CornerRadius="6" Width="28" Height="28" Margin="0,0,10,0">
+                                    <TextBlock Text="{Binding CurrentIndex, Mode=OneWay}" Foreground="White"
+                                               FontWeight="Bold" FontSize="13"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{Binding CurrentQuestion.Question.Type,
+                                               Converter={StaticResource QuestionTypeConverter}, Mode=OneWay}"
+                                           Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding CurrentQuestion.Question.Text, Mode=OneWay}"
+                                       Style="{StaticResource H3}" TextWrapping="Wrap"
+                                       LineHeight="26"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Answers -->
+                    <ItemsControl ItemsSource="{Binding CurrentQuestion.Answers, Mode=OneWay}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{DynamicResource IconButton}"
+                                        HorizontalContentAlignment="Left"
+                                        Command="{Binding SelectCommand, Mode=OneWay}"
+                                        Margin="0,0,0,10" Padding="0">
+                                    <Border CornerRadius="10" Padding="16,14"
+                                            BorderThickness="2" Width="700"
+                                            HorizontalAlignment="Left">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected, Mode=OneWay}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="36"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <!-- Radio/Check indicator -->
+                                            <Border Grid.Column="0" Width="24" Height="24"
+                                                    CornerRadius="12" BorderThickness="2"
+                                                    BorderBrush="{DynamicResource BorderBrush}"
+                                                    VerticalAlignment="Center">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsSelected, Mode=OneWay}" Value="True">
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBrush}"/>
+                                                                <Setter Property="Background" Value="{DynamicResource PrimaryLightBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <Ellipse Width="12" Height="12"
+                                                         Fill="{DynamicResource PrimaryBrush}"
+                                                         Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}, Mode=OneWay}"/>
+                                            </Border>
+                                            <TextBlock Grid.Column="1" Text="{Binding Answer.Text, Mode=OneWay}"
+                                                       Style="{StaticResource Body}"
+                                                       VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </Border>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Navigation Footer -->
+            <Border Grid.Row="2" Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0"
+                    Padding="32,16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Style="{DynamicResource GhostButton}"
+                            Command="{Binding PreviousCommand, Mode=OneWay}" Content="← Назад"/>
+
+                    <!-- Question dots -->
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Questions, Mode=OneWay}"
+                                  HorizontalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="10" Height="10" CornerRadius="5" Margin="3,0"
+                                        Background="{Binding HasAnswer, Converter={StaticResource AnsweredToBrushConverter}, Mode=OneWay}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Style="{DynamicResource GhostButton}"
+                                Command="{Binding NextCommand, Mode=OneWay}" Content="Далее →"
+                                Margin="0,0,12,0"/>
+                        <Button Style="{DynamicResource PrimaryButton}"
+                                Command="{Binding SubmitCommand, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✓ " FontSize="14"/>
+                                <TextBlock Text="Завершить тест"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ── RESULTS Screen ─────────────────────────────────────────────── -->
+        <ScrollViewer Padding="40,28"
+                      Visibility="{Binding IsCompleted, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Center">
+
+                <!-- ══ Score Card ══ -->
+                <Border CornerRadius="20" Padding="32,28" Margin="0,0,0,24">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#5E6AD2" Offset="0"/>
+                            <GradientStop Color="#8B5CF6" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <!-- Passed / Failed label -->
+                            <Border CornerRadius="8" Padding="12,6" HorizontalAlignment="Left"
+                                    Margin="0,0,0,16">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#30FFFFFF"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Result.IsPassed, Mode=OneWay}" Value="True">
+                                                <Setter Property="Background" Value="#3000C853"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Foreground="White" FontWeight="Bold" FontSize="15"
+                                           Text="{Binding Result.IsPassed, Converter={StaticResource PassedToTextConverter}, Mode=OneWay}"/>
+                            </Border>
+
+                            <!-- Big percentage -->
+                            <TextBlock Foreground="White" FontSize="52" FontWeight="Bold" Margin="0,0,0,8">
+                                <Run Text="{Binding Result.Percentage, StringFormat={}{0:F0}, Mode=OneWay}"/>
+                                <Run Text="%"/>
+                            </TextBlock>
+
+                            <!-- Score details -->
+                            <TextBlock Foreground="#C4B8F8" FontSize="16">
+                                <Run Text="{Binding Result.Score, Mode=OneWay}" FontWeight="SemiBold"/>
+                                <Run Text=" из "/>
+                                <Run Text="{Binding Result.MaxScore, Mode=OneWay}" FontWeight="SemiBold"/>
+                                <Run Text=" баллов"/>
+                            </TextBlock>
+                        </StackPanel>
+
+                        <!-- Emoji + Grade -->
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Margin="24,0,0,0">
+                            <TextBlock FontSize="64" VerticalAlignment="Center"
+                                       Text="{Binding Result.IsPassed, Converter={StaticResource PassedToEmojiConverter}, Mode=OneWay}"
+                                       HorizontalAlignment="Center"/>
+                            <!-- Letter grade -->
+                            <Border Background="#30FFFFFF" CornerRadius="10" Padding="14,6" Margin="0,8,0,0">
+                                <TextBlock Foreground="White" FontSize="22" FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Text="{Binding Result.Percentage, Converter={StaticResource PercentToGradeConverter}, Mode=OneWay}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ══ Stats row ══ -->
+                <UniformGrid Rows="1" Columns="3" Margin="0,0,0,28">
+                    <!-- Correct answers -->
+                    <Border Style="{StaticResource Card}" Margin="0,0,8,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="✅" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding CorrectCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"
+                                       Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Правильных" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- Wrong answers -->
+                    <Border Style="{StaticResource Card}" Margin="4,0,4,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="❌" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding WrongCount, Mode=OneWay}" FontSize="28" FontWeight="Bold"
+                                       Foreground="#EF4444" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Ошибок" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- Time -->
+                    <Border Style="{StaticResource Card}" Margin="8,0,0,0">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="⏱" FontSize="24" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                            <TextBlock Text="{Binding Result.DurationSeconds, Converter={StaticResource SecondsToTimeConverter}, Mode=OneWay}"
+                                       FontSize="22" FontWeight="Bold"
+                                       Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center"/>
+                            <TextBlock Text="Время" Style="{StaticResource Caption}"
+                                       HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <!-- ══ Error Analysis / All answers ══ -->
+                <TextBlock Style="{StaticResource H2}" Margin="0,0,0,16">
+                    <Run Text="Разбор ответов"/>
+                    <Run Text=" (" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="16" FontWeight="Normal"/>
+                    <Run Text="{Binding Result.UserAnswers.Count, Mode=OneWay}"
+                         Foreground="{DynamicResource TextSecondaryBrush}" FontSize="16" FontWeight="Normal"/>
+                    <Run Text=" вопросов)" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="16" FontWeight="Normal"/>
+                </TextBlock>
+
+                <ItemsControl ItemsSource="{Binding QuestionResults, Mode=OneWay}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="12" Padding="20,16" Margin="0,0,0,12"
+                                    BorderThickness="2">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsCorrect, Mode=OneWay}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource SuccessBorderBrush}"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsCorrect, Mode=OneWay}" Value="False">
+                                                <Setter Property="Background" Value="{DynamicResource DangerBgBrush}"/>
+                                                <Setter Property="BorderBrush" Value="{DynamicResource DangerBorderBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <StackPanel>
+                                    <!-- Question header -->
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                        <TextBlock Text="{Binding IsCorrect, Converter={StaticResource CorrectToEmojiConverter}, Mode=OneWay}"
+                                                   FontSize="18" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                        <TextBlock Text="{Binding QuestionText, Mode=OneWay}"
+                                                   FontSize="14" FontWeight="SemiBold"
+                                                   TextWrapping="Wrap" VerticalAlignment="Top"
+                                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                                   MaxWidth="620"/>
+                                    </StackPanel>
+
+                                    <!-- Your answer -->
+                                    <Border CornerRadius="6" Padding="10,7" Margin="28,0,0,6">
+                                        <Border.Style>
+                                            <Style TargetType="Border">
+                                                <Setter Property="Background" Value="{DynamicResource WarnBgBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCorrect, Mode=OneWay}" Value="True">
+                                                        <Setter Property="Background" Value="{DynamicResource SuccessBgBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Border.Style>
+                                        <TextBlock FontSize="13" TextWrapping="Wrap">
+                                            <Run Text="Ваш ответ: " FontWeight="SemiBold"/>
+                                            <Run Text="{Binding YourAnswerText, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- Correct answer (only show when wrong) -->
+                                    <Border Background="{DynamicResource SuccessBgBrush}" CornerRadius="6" Padding="10,7"
+                                            Margin="28,0,0,6"
+                                            Visibility="{Binding IsCorrect, Converter={StaticResource InverseBoolToVisibility}, Mode=OneWay}">
+                                        <TextBlock FontSize="13" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap">
+                                            <Run Text="✓ Правильно: " FontWeight="SemiBold"/>
+                                            <Run Text="{Binding CorrectAnswerText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- Explanation -->
+                                    <Border Background="{DynamicResource Surface2Brush}" CornerRadius="6" Padding="10,7"
+                                            Margin="28,0,0,0"
+                                            Visibility="{Binding Explanation, Converter={StaticResource NullToVisibility}, Mode=OneWay}">
+                                        <TextBlock FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   TextWrapping="Wrap">
+                                            <Run Text="💡 "/>
+                                            <Run Text="{Binding Explanation, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </Border>
+
+                                    <!-- AI: Почему я ошибся? (только для неверных ответов) -->
+                                    <StackPanel Margin="28,8,0,0"
+                                                Visibility="{Binding IsCorrect, Converter={StaticResource InverseBoolToVisibility}, Mode=OneWay}">
+                                        <Button Style="{DynamicResource GhostButton}"
+                                                HorizontalAlignment="Left"
+                                                Command="{Binding DataContext.ExplainWrongAnswerCommand,
+                                                          RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding UserAnswer}"
+                                                Padding="10,6">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="🤔" Margin="0,0,6,0" FontSize="13"/>
+                                                <TextBlock Text="Почему я ошибся?" FontSize="13"/>
+                                            </StackPanel>
+                                        </Button>
+
+                                        <!-- Загрузка -->
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0"
+                                                    Visibility="{Binding DataContext.IsExplanationLoading,
+                                                                 RelativeSource={RelativeSource AncestorType=ItemsControl},
+                                                                 Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                                            <ProgressBar IsIndeterminate="True" Width="80" Height="3"
+                                                         VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBlock Text="AI объясняет…" FontSize="12"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                        </StackPanel>
+
+                                        <!-- Текст объяснения -->
+                                        <Border Background="{DynamicResource PrimaryLightBrush}" CornerRadius="8" Padding="12,10"
+                                                Margin="0,6,0,0"
+                                                Visibility="{Binding DataContext.IsExplanationVisible,
+                                                             RelativeSource={RelativeSource AncestorType=ItemsControl},
+                                                             Converter={StaticResource BoolToVisibility}, Mode=OneWay}">
+                                            <StackPanel>
+                                                <TextBlock Text="💡 Объяснение AI" FontSize="12"
+                                                           FontWeight="SemiBold" Margin="0,0,0,4"
+                                                           Foreground="{DynamicResource PrimaryBrush}"/>
+                                                <TextBlock Text="{Binding DataContext.WrongAnswerExplanation,
+                                                                  RelativeSource={RelativeSource AncestorType=ItemsControl},
+                                                                  Mode=OneWay}"
+                                                           FontSize="13" TextWrapping="Wrap" LineHeight="20"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Buttons -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,40">
+                    <Button Style="{DynamicResource GhostButton}"
+                            Command="{Binding BackCommand, Mode=OneWay}"
+                            Margin="0,0,12,0" Padding="24,12">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="← " FontSize="14"/>
+                            <TextBlock Text="К теме"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{DynamicResource PrimaryButton}"
+                            Command="{Binding StartCommand, Mode=OneWay}"
+                            Padding="28,12">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="↺ " FontSize="14"/>
+                            <TextBlock Text="Пройти ещё раз"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,0 +1,156 @@
+<!-- ─── XP / Уровень (добавить в сайдбар MainWindow.xaml) ─────────────────────
+     Вставить перед секцией переключателя темы (DockPanel.Dock="Bottom").
+     DataContext биндится на Gamification (свойство MainViewModel).
+──────────────────────────────────────────────────────────────────────────── -->
+
+<!-- ── XP-виджет ─────────────────────────────────────────────────────────── -->
+<Border DockPanel.Dock="Bottom"
+        Background="{DynamicResource SidebarSurfaceBrush}"
+        BorderBrush="{DynamicResource SidebarBorderBrush}"
+        BorderThickness="0,1,0,0"
+        Padding="16,12"
+        DataContext="{Binding Gamification}">
+    <StackPanel>
+
+        <!-- Строка: иконка уровня + имя уровня + стрик + суммарный XP -->
+        <Grid Margin="0,0,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Иконка уровня -->
+            <Border Width="32" Height="32" CornerRadius="8"
+                    Background="#0D0F1E" Margin="0,0,10,0"
+                    BorderBrush="{DynamicResource SidebarBorderBrush}"
+                    BorderThickness="1">
+                <TextBlock Text="{Binding LevelEmoji}"
+                           FontSize="14"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Border>
+
+            <!-- Имя уровня + стрик -->
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock Text="{Binding LevelLabel}"
+                           Foreground="#D4D9EF"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           FontFamily="Segoe UI"/>
+                <TextBlock Text="{Binding StreakLabel}"
+                           Foreground="#818CF8"
+                           FontSize="10"
+                           FontFamily="Segoe UI"
+                           Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <!-- Суммарный XP -->
+            <TextBlock Grid.Column="2"
+                       Foreground="#F59E0B"
+                       FontWeight="Bold"
+                       FontSize="11"
+                       VerticalAlignment="Center">
+                <Run Text="{Binding TotalXp, Mode=OneWay}"/>
+                <Run Text=" XP"/>
+            </TextBlock>
+        </Grid>
+
+        <!-- Прогрессбар XP внутри уровня -->
+        <ProgressBar Value="{Binding LevelProgress, Mode=OneWay}"
+                     Maximum="1"
+                     Height="6"
+                     CornerRadius="3"
+                     Background="#1E2240">
+            <ProgressBar.Foreground>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#F59E0B" Offset="0"/>
+                    <GradientStop Color="#EF4444" Offset="1"/>
+                </LinearGradientBrush>
+            </ProgressBar.Foreground>
+        </ProgressBar>
+
+        <!-- XP до следующего уровня -->
+        <TextBlock Text="{Binding XpProgressText}"
+                   Foreground="#3D4870"
+                   FontSize="9"
+                   FontFamily="Segoe UI"
+                   Margin="0,4,0,0"
+                   HorizontalAlignment="Right"/>
+
+    </StackPanel>
+</Border>
+
+
+<!-- ─── Панель достижений (добавить на вкладку Progress / отдельный TabItem) ─
+     DataContext биндится на Gamification (свойство MainViewModel).
+     Можно вставить как ItemsControl в ProgressView.xaml.
+─────────────────────────────────────────────────────────────────────────── -->
+
+<!-- ── Заголовок достижений ──────────────────────────────────────────────── -->
+<StackPanel DataContext="{Binding Gamification}" Margin="0,16,0,0">
+
+    <TextBlock Text="Достижения"
+               Foreground="{DynamicResource TextPrimaryBrush}"
+               FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4"/>
+
+    <TextBlock Foreground="#818CF8" FontSize="12" Margin="0,0,0,12">
+        <Run Text="{Binding UnlockedCount, Mode=OneWay}"/>
+        <Run Text=" / "/>
+        <Run Text="{Binding TotalCount, Mode=OneWay}"/>
+        <Run Text=" разблокировано"/>
+    </TextBlock>
+
+    <!-- Сетка карточек достижений -->
+    <ItemsControl ItemsSource="{Binding Achievements}">
+        <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal"/>
+            </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Border Width="140" Height="90" Margin="6"
+                        CornerRadius="10"
+                        BorderThickness="1"
+                        Padding="10,8">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#0D0F1E"/>
+                            <Setter Property="BorderBrush" Value="#1E2240"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
+                                    <Setter Property="Background" Value="#13152A"/>
+                                    <Setter Property="BorderBrush" Value="#F59E0B"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Emoji}" FontSize="22"
+                                   HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding Title}"
+                                   Foreground="#D4D9EF" FontSize="11"
+                                   FontWeight="SemiBold" TextAlignment="Center"
+                                   TextWrapping="Wrap" Margin="0,3,0,0"/>
+                        <TextBlock Text="{Binding UnlockedLabel}"
+                                   TextAlignment="Center" FontSize="9"
+                                   Margin="0,2,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#3D4870"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsUnlocked}" Value="True">
+                                            <Setter Property="Foreground" Value="#F59E0B"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+</StackPanel>
